@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Abonnements - Plateforme de Géolocalisation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(180deg, #1a365d 0%, #2c5282 100%);
+            color: white;
+            padding: 20px 0;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: #a0aec0;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            border-left: 3px solid #48bb78;
+        }
+
+        .nav-item i {
+            width: 20px;
+            font-size: 16px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            color: #1a365d;
+            margin-bottom: 5px;
+        }
+
+        .page-header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 5px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #48bb78;
+        }
+
+        .card-subtitle.negative {
+            color: #f56565;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #1a365d;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2c5282;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h3 {
+            font-size: 18px;
+            color: #1a365d;
+        }
+
+        .search-box {
+            padding: 8px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 250px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f7fafc;
+        }
+
+        th {
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .badge-warning {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .badge-danger {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .badge-info {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .chart-container h3 {
+            font-size: 18px;
+            color: #1a365d;
+            margin-bottom: 20px;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .alert-warning {
+            background: #fffaf0;
+            border-left: 4px solid #ed8936;
+            color: #7c2d12;
+        }
+
+        .alert-danger {
+            background: #fff5f5;
+            border-left: 4px solid #f56565;
+            color: #742a2a;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 22px;
+            color: #1a365d;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        /* Hidden pages */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .loading i {
+            font-size: 32px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-map-marked-alt"></i> GeoTrack Pro</h2>
+            <p>Gestion des Abonnements</p>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item" data-page="clients">
+                <i class="fas fa-users"></i>
+                <span>Clients</span>
+            </li>
+            <li class="nav-item" data-page="abonnements">
+                <i class="fas fa-calendar-check"></i>
+                <span>Abonnements</span>
+            </li>
+            <li class="nav-item" data-page="factures">
+                <i class="fas fa-file-invoice"></i>
+                <span>Factures</span>
+            </li>
+            <li class="nav-item" data-page="paiements">
+                <i class="fas fa-credit-card"></i>
+                <span>Paiements</span>
+            </li>
+            <li class="nav-item" data-page="rapports">
+                <i class="fas fa-chart-bar"></i>
+                <span>Rapports</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- PAGE DASHBOARD -->
+        <div id="page-dashboard" class="page active">
+            <div class="page-header">
+                <h1><i class="fas fa-chart-line"></i> Dashboard</h1>
+                <p>Vue d'ensemble de votre activité</p>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Clients Actifs</span>
+                        <div class="card-icon" style="background: #e6fffa; color: #319795;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="kpi-clients">-</div>
+                    <div class="card-subtitle">Total des clients actifs</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Revenus du Mois</span>
+                        <div class="card-icon" style="background: #f0fff4; color: #38a169;">
+                            <i class="fas fa-euro-sign"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="kpi-revenus">-</div>
+                    <div class="card-subtitle">Paiements reçus ce mois</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Factures en Attente</span>
+                        <div class="card-icon" style="background: #fffaf0; color: #dd6b20;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="kpi-factures">-</div>
+                    <div class="card-subtitle">Factures à régler</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Impayés</span>
+                        <div class="card-icon" style="background: #fff5f5; color: #e53e3e;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="kpi-impayes">-</div>
+                    <div class="card-subtitle">Montant total des impayés</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 25px;">
+                <div class="chart-container">
+                    <h3>Évolution des Revenus</h3>
+                    <canvas id="revenusChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Répartition par Plan</h3>
+                    <canvas id="plansChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Alertes -->
+            <div class="chart-container">
+                <h3><i class="fas fa-bell"></i> Alertes et Notifications</h3>
+                <div id="alertes-container"></div>
+            </div>
+        </div>
+
+        <!-- PAGE CLIENTS -->
+        <div id="page-clients" class="page">
+            <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-users"></i> Gestion des Clients</h1>
+                    <p>Liste de tous vos clients</p>
+                </div>
+                <button class="btn btn-success" onclick="showAddClientModal()">
+                    <i class="fas fa-plus"></i> Nouveau Client
+                </button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Liste des Clients</h3>
+                    <input type="text" class="search-box" id="search-clients" placeholder="Rechercher un client...">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Société</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Date Création</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clients-table-body">
+                        <tr><td colspan="8" class="loading"><i class="fas fa-spinner"></i> Chargement...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE ABONNEMENTS -->
+        <div id="page-abonnements" class="page">
+            <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-calendar-check"></i> Gestion des Abonnements</h1>
+                    <p>Tous les abonnements actifs et inactifs</p>
+                </div>
+                <button class="btn btn-success" onclick="showAddAbonnementModal()">
+                    <i class="fas fa-plus"></i> Nouvel Abonnement
+                </button>
+            </div>
+
+            <!-- Plans disponibles -->
+            <div class="cards-grid" id="plans-grid">
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Liste des Abonnements</h3>
+                    <input type="text" class="search-box" id="search-abonnements" placeholder="Rechercher...">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client</th>
+                            <th>Plan</th>
+                            <th>Prix</th>
+                            <th>Date Début</th>
+                            <th>Date Fin</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="abonnements-table-body">
+                        <tr><td colspan="8" class="loading"><i class="fas fa-spinner"></i> Chargement...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE FACTURES -->
+        <div id="page-factures" class="page">
+            <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-file-invoice"></i> Gestion des Factures</h1>
+                    <p>Toutes vos factures et leur statut</p>
+                </div>
+                <button class="btn btn-success" onclick="genererFacturesMensuelles()">
+                    <i class="fas fa-magic"></i> Générer Factures du Mois
+                </button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Liste des Factures</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <select id="filter-statut" class="search-box" style="width: 150px;">
+                            <option value="">Tous les statuts</option>
+                            <option value="en_attente">En attente</option>
+                            <option value="payee">Payée</option>
+                            <option value="en_retard">En retard</option>
+                        </select>
+                        <input type="text" class="search-box" id="search-factures" placeholder="Rechercher...">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Numéro</th>
+                            <th>Client</th>
+                            <th>Date Émission</th>
+                            <th>Date Échéance</th>
+                            <th>Montant HT</th>
+                            <th>TVA</th>
+                            <th>Montant TTC</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="factures-table-body">
+                        <tr><td colspan="9" class="loading"><i class="fas fa-spinner"></i> Chargement...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE PAIEMENTS -->
+        <div id="page-paiements" class="page">
+            <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-credit-card"></i> Suivi des Paiements</h1>
+                    <p>Historique de tous les paiements reçus</p>
+                </div>
+                <button class="btn btn-success" onclick="showAddPaiementModal()">
+                    <i class="fas fa-plus"></i> Enregistrer Paiement
+                </button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Liste des Paiements</h3>
+                    <input type="text" class="search-box" id="search-paiements" placeholder="Rechercher...">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Facture</th>
+                            <th>Client</th>
+                            <th>Date Paiement</th>
+                            <th>Montant</th>
+                            <th>Méthode</th>
+                            <th>Référence</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paiements-table-body">
+                        <tr><td colspan="8" class="loading"><i class="fas fa-spinner"></i> Chargement...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE RAPPORTS -->
+        <div id="page-rapports" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-chart-bar"></i> Rapports et Statistiques</h1>
+                <p>Analyses détaillées de votre activité</p>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Taux de Recouvrement</span>
+                        <div class="card-icon" style="background: #f0fff4; color: #38a169;">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="taux-recouvrement">-</div>
+                    <div class="card-subtitle" id="recouvrement-details">-</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Factures Payées</span>
+                        <div class="card-icon" style="background: #e6fffa; color: #319795;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="factures-payees">-</div>
+                    <div class="card-subtitle" id="factures-total">-</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Revenus Mensuels (12 derniers mois)</h3>
+                <canvas id="revenusAnnuelsChart"></canvas>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Détails des Revenus Mensuels</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mois</th>
+                            <th>Nombre de Paiements</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="revenus-mensuels-table">
+                        <tr><td colspan="3" class="loading"><i class="fas fa-spinner"></i> Chargement...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-client" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-client-title">Nouveau Client</h3>
+            </div>
+            <form id="form-client" onsubmit="saveClient(event)">
+                <div class="form-group">
+                    <label>Nom *</label>
+                    <input type="text" name="nom" required>
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" name="telephone">
+                </div>
+                <div class="form-group">
+                    <label>Adresse</label>
+                    <textarea name="adresse"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Société</label>
+                    <input type="text" name="societe">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('modal-client')">Annuler</button>
+                    <button type="submit" class="btn btn-success">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-paiement" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Enregistrer un Paiement</h3>
+            </div>
+            <form id="form-paiement" onsubmit="savePaiement(event)">
+                <div class="form-group">
+                    <label>Facture *</label>
+                    <select name="facture_id" id="select-facture" required>
+                        <option value="">Sélectionner une facture...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date de Paiement *</label>
+                    <input type="date" name="date_paiement" required>
+                </div>
+                <div class="form-group">
+                    <label>Montant *</label>
+                    <input type="number" step="0.01" name="montant" required>
+                </div>
+                <div class="form-group">
+                    <label>Méthode *</label>
+                    <select name="methode" required>
+                        <option value="CB">Carte Bancaire</option>
+                        <option value="virement">Virement</option>
+                        <option value="prelevement">Prélèvement</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Référence Transaction</label>
+                    <input type="text" name="reference_transaction">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('modal-paiement')">Annuler</button>
+                    <button type="submit" class="btn btn-success">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Configuration API
+        const API_URL = 'http://localhost:5000/api';
+
+        // Variables globales
+        let dashboardStats = null;
+        let revenusChart = null;
+        let plansChart = null;
+        let revenusAnnuelsChart = null;
+
+        // ========== NAVIGATION ==========
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const page = this.dataset.page;
+                navigateTo(page);
+            });
+        });
+
+        function navigateTo(page) {
+            // Mettre à jour la navigation
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector(`[data-page="${page}"]`).classList.add('active');
+
+            // Afficher la page
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+
+            // Charger les données
+            loadPageData(page);
+        }
+
+        function loadPageData(page) {
+            switch(page) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'clients':
+                    loadClients();
+                    break;
+                case 'abonnements':
+                    loadAbonnements();
+                    loadPlans();
+                    break;
+                case 'factures':
+                    loadFactures();
+                    break;
+                case 'paiements':
+                    loadPaiements();
+                    break;
+                case 'rapports':
+                    loadRapports();
+                    break;
+            }
+        }
+
+        // ========== DASHBOARD ==========
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_URL}/stats/dashboard`);
+                dashboardStats = await response.json();
+
+                // Mettre à jour les KPIs
+                document.getElementById('kpi-clients').textContent = dashboardStats.kpis.clients_actifs;
+                document.getElementById('kpi-revenus').textContent = formatEuro(dashboardStats.kpis.revenus_mois);
+                document.getElementById('kpi-factures').textContent = dashboardStats.kpis.factures_attente;
+                document.getElementById('kpi-impayes').textContent = formatEuro(dashboardStats.kpis.impayes);
+
+                // Graphique évolution des revenus
+                renderRevenusChart();
+
+                // Graphique répartition par plan
+                renderPlansChart();
+
+                // Alertes
+                renderAlertes();
+
+            } catch (error) {
+                console.error('Erreur chargement dashboard:', error);
+            }
+        }
+
+        function renderRevenusChart() {
+            const ctx = document.getElementById('revenusChart');
+            if (revenusChart) revenusChart.destroy();
+
+            const labels = dashboardStats.evolution_revenus.map(r => r.mois);
+            const data = dashboardStats.evolution_revenus.map(r => r.total);
+
+            revenusChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenus (€)',
+                        data: data,
+                        borderColor: '#48bb78',
+                        backgroundColor: 'rgba(72, 187, 120, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => formatEuro(value)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPlansChart() {
+            const ctx = document.getElementById('plansChart');
+            if (plansChart) plansChart.destroy();
+
+            const labels = dashboardStats.repartition_plans.map(p => p.plan);
+            const data = dashboardStats.repartition_plans.map(p => p.count);
+
+            plansChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#4299e1', '#48bb78', '#ed8936']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderAlertes() {
+            const container = document.getElementById('alertes-container');
+            let html = '';
+
+            // Factures en retard
+            if (dashboardStats.alertes.factures_retard.length > 0) {
+                html += '<div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i><div>';
+                html += `<strong>${dashboardStats.alertes.factures_retard.length} factures en retard</strong><br>`;
+                dashboardStats.alertes.factures_retard.slice(0, 3).forEach(f => {
+                    html += `${f.client_nom} - ${f.numero_facture} (${formatEuro(f.montant_ttc)})<br>`;
+                });
+                html += '</div></div>';
+            }
+
+            // Abonnements expirant
+            if (dashboardStats.alertes.abonnements_expiration.length > 0) {
+                html += '<div class="alert alert-warning"><i class="fas fa-calendar-times"></i><div>';
+                html += `<strong>${dashboardStats.alertes.abonnements_expiration.length} abonnements expirent bientôt</strong><br>`;
+                dashboardStats.alertes.abonnements_expiration.slice(0, 3).forEach(a => {
+                    html += `${a.client_nom} - Plan ${a.plan_nom} (expire le ${formatDate(a.date_fin)})<br>`;
+                });
+                html += '</div></div>';
+            }
+
+            if (html === '') {
+                html = '<div style="text-align: center; color: #48bb78; padding: 20px;"><i class="fas fa-check-circle" style="font-size: 32px; margin-bottom: 10px;"></i><br>Aucune alerte</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ========== CLIENTS ==========
+        async function loadClients() {
+            try {
+                const response = await fetch(`${API_URL}/clients`);
+                const clients = await response.json();
+
+                const tbody = document.getElementById('clients-table-body');
+                tbody.innerHTML = clients.map(client => `
+                    <tr>
+                        <td>${client.id}</td>
+                        <td><strong>${client.nom}</strong></td>
+                        <td>${client.societe || '-'}</td>
+                        <td>${client.email}</td>
+                        <td>${client.telephone || '-'}</td>
+                        <td>${formatDate(client.date_creation)}</td>
+                        <td><span class="badge badge-${client.statut === 'actif' ? 'success' : 'danger'}">${client.statut}</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="viewClient(${client.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Erreur chargement clients:', error);
+            }
+        }
+
+        function showAddClientModal() {
+            document.getElementById('modal-client-title').textContent = 'Nouveau Client';
+            document.getElementById('form-client').reset();
+            document.getElementById('modal-client').classList.add('active');
+        }
+
+        async function saveClient(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch(`${API_URL}/clients`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Client créé avec succès!');
+                    closeModal('modal-client');
+                    loadClients();
+                }
+            } catch (error) {
+                console.error('Erreur création client:', error);
+                alert('Erreur lors de la création du client');
+            }
+        }
+
+        // ========== ABONNEMENTS ==========
+        async function loadAbonnements() {
+            try {
+                const response = await fetch(`${API_URL}/abonnements`);
+                const abonnements = await response.json();
+
+                const tbody = document.getElementById('abonnements-table-body');
+                tbody.innerHTML = abonnements.map(abo => `
+                    <tr>
+                        <td>${abo.id}</td>
+                        <td><strong>${abo.client_nom}</strong><br><small>${abo.societe}</small></td>
+                        <td>${abo.plan_nom}</td>
+                        <td>${formatEuro(abo.prix_mensuel)}/mois</td>
+                        <td>${formatDate(abo.date_debut)}</td>
+                        <td>${abo.date_fin ? formatDate(abo.date_fin) : '-'}</td>
+                        <td><span class="badge badge-${getStatutBadge(abo.statut)}">${abo.statut}</span></td>
+                        <td>
+                            <button class="btn btn-warning" style="padding: 5px 10px; font-size: 12px;" onclick="updateAbonnementStatut(${abo.id}, '${abo.statut}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Erreur chargement abonnements:', error);
+            }
+        }
+
+        async function loadPlans() {
+            try {
+                const response = await fetch(`${API_URL}/plans`);
+                const plans = await response.json();
+
+                const grid = document.getElementById('plans-grid');
+                grid.innerHTML = plans.map(plan => `
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">${plan.nom}</span>
+                        </div>
+                        <div class="card-value">${formatEuro(plan.prix_mensuel)}</div>
+                        <div class="card-subtitle">${plan.nb_abonnes} abonnés actifs</div>
+                        <p style="font-size: 13px; color: #718096; margin-top: 10px;">${plan.description}</p>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('Erreur chargement plans:', error);
+            }
+        }
+
+        // ========== FACTURES ==========
+        async function loadFactures() {
+            try {
+                const response = await fetch(`${API_URL}/factures`);
+                const factures = await response.json();
+
+                const tbody = document.getElementById('factures-table-body');
+                tbody.innerHTML = factures.map(facture => `
+                    <tr>
+                        <td><strong>${facture.numero_facture}</strong></td>
+                        <td>${facture.client_nom}<br><small>${facture.societe}</small></td>
+                        <td>${formatDate(facture.date_emission)}</td>
+                        <td>${formatDate(facture.date_echeance)}</td>
+                        <td>${formatEuro(facture.montant_ht)}</td>
+                        <td>${facture.tva}%</td>
+                        <td><strong>${formatEuro(facture.montant_ttc)}</strong></td>
+                        <td><span class="badge badge-${getStatutBadge(facture.statut)}">${facture.statut.replace('_', ' ')}</span></td>
+                        <td>
+                            ${facture.statut !== 'payee' ? `
+                                <button class="btn btn-success" style="padding: 5px 10px; font-size: 12px;" onclick="marquerPayee(${facture.id})">
+                                    <i class="fas fa-check"></i> Payer
+                                </button>
+                            ` : '<span style="color: #48bb78;"><i class="fas fa-check-circle"></i></span>'}
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Erreur chargement factures:', error);
+            }
+        }
+
+        async function genererFacturesMensuelles() {
+            if (!confirm('Générer les factures pour tous les abonnements actifs ce mois ?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/factures/generer-mensuelles`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                alert(result.message);
+                loadFactures();
+
+            } catch (error) {
+                console.error('Erreur génération factures:', error);
+                alert('Erreur lors de la génération des factures');
+            }
+        }
+
+        async function marquerPayee(factureId) {
+            try {
+                const response = await fetch(`${API_URL}/factures/${factureId}/statut`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({statut: 'payee'})
+                });
+
+                if (response.ok) {
+                    alert('Facture marquée comme payée!');
+                    loadFactures();
+                }
+            } catch (error) {
+                console.error('Erreur mise à jour facture:', error);
+            }
+        }
+
+        // ========== PAIEMENTS ==========
+        async function loadPaiements() {
+            try {
+                const response = await fetch(`${API_URL}/paiements`);
+                const paiements = await response.json();
+
+                const tbody = document.getElementById('paiements-table-body');
+                tbody.innerHTML = paiements.map(paiement => `
+                    <tr>
+                        <td>${paiement.id}</td>
+                        <td><strong>${paiement.numero_facture}</strong></td>
+                        <td>${paiement.client_nom}<br><small>${paiement.societe}</small></td>
+                        <td>${formatDate(paiement.date_paiement)}</td>
+                        <td><strong>${formatEuro(paiement.montant)}</strong></td>
+                        <td><span class="badge badge-info">${paiement.methode}</span></td>
+                        <td>${paiement.reference_transaction || '-'}</td>
+                        <td><span class="badge badge-success">${paiement.statut}</span></td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Erreur chargement paiements:', error);
+            }
+        }
+
+        async function showAddPaiementModal() {
+            // Charger les factures non payées
+            try {
+                const response = await fetch(`${API_URL}/factures?statut=en_attente`);
+                const factures = await response.json();
+
+                const select = document.getElementById('select-facture');
+                select.innerHTML = '<option value="">Sélectionner une facture...</option>' +
+                    factures.map(f => `<option value="${f.id}">${f.numero_facture} - ${f.client_nom} (${formatEuro(f.montant_ttc)})</option>`).join('');
+
+                // Définir la date du jour
+                document.querySelector('[name="date_paiement"]').value = new Date().toISOString().split('T')[0];
+
+                document.getElementById('modal-paiement').classList.add('active');
+
+            } catch (error) {
+                console.error('Erreur chargement factures:', error);
+            }
+        }
+
+        async function savePaiement(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch(`${API_URL}/paiements`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Paiement enregistré avec succès!');
+                    closeModal('modal-paiement');
+                    loadPaiements();
+                }
+            } catch (error) {
+                console.error('Erreur enregistrement paiement:', error);
+                alert('Erreur lors de lenregistrement du paiement');
+            }
+        }
+
+        // ========== RAPPORTS ==========
+        async function loadRapports() {
+            try {
+                const response = await fetch(`${API_URL}/stats/rapports`);
+                const rapports = await response.json();
+
+                // Taux de recouvrement
+                document.getElementById('taux-recouvrement').textContent = rapports.taux_recouvrement.pourcentage + '%';
+                document.getElementById('recouvrement-details').textContent = 
+                    `${formatEuro(rapports.taux_recouvrement.montant_paye)} sur ${formatEuro(rapports.taux_recouvrement.montant_total)}`;
+
+                document.getElementById('factures-payees').textContent = rapports.taux_recouvrement.factures_payees;
+                document.getElementById('factures-total').textContent = `sur ${rapports.taux_recouvrement.total_factures} factures`;
+
+                // Graphique revenus annuels
+                renderRevenusAnnuelsChart(rapports.revenus_mensuels);
+
+                // Table revenus mensuels
+                const tbody = document.getElementById('revenus-mensuels-table');
+                tbody.innerHTML = rapports.revenus_mensuels.map(r => `
+                    <tr>
+                        <td><strong>${r.mois}</strong></td>
+                        <td>${r.nb_paiements}</td>
+                        <td><strong>${formatEuro(r.total)}</strong></td>
+                    </tr>
+                `).join('');
+
+            } catch (error) {
+                console.error('Erreur chargement rapports:', error);
+            }
+        }
+
+        function renderRevenusAnnuelsChart(data) {
+            const ctx = document.getElementById('revenusAnnuelsChart');
+            if (revenusAnnuelsChart) revenusAnnuelsChart.destroy();
+
+            const labels = data.map(r => r.mois);
+            const values = data.map(r => r.total);
+
+            revenusAnnuelsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenus (€)',
+                        data: values,
+                        backgroundColor: '#48bb78'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => formatEuro(value)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ========== UTILITAIRES ==========
+        function formatEuro(value) {
+            return new Intl.NumberFormat('fr-FR', {
+                style: 'currency',
+                currency: 'EUR'
+            }).format(value);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR');
+        }
+
+        function getStatutBadge(statut) {
+            const badges = {
+                'actif': 'success',
+                'suspendu': 'warning',
+                'annulé': 'danger',
+                'en_attente': 'warning',
+                'payee': 'success',
+                'en_retard': 'danger'
+            };
+            return badges[statut] || 'info';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function viewClient(clientId) {
+            alert(`Voir détails du client ${clientId}`);
+        }
+
+        function showAddAbonnementModal() {
+            alert('Fonctionnalité en cours de développement');
+        }
+
+        function updateAbonnementStatut(aboId, currentStatut) {
+            const newStatut = currentStatut === 'actif' ? 'suspendu' : 'actif';
+            if (confirm(`Changer le statut de l'abonnement en "${newStatut}" ?`)) {
+                fetch(`${API_URL}/abonnements/${aboId}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({statut: newStatut, date_fin: '', renouvellement_auto: 1})
+                }).then(() => {
+                    alert('Statut mis à jour!');
+                    loadAbonnements();
+                });
+            }
+        }
+
+        // Charger le dashboard au démarrage
+        window.addEventListener('DOMContentLoaded', function() {
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>
